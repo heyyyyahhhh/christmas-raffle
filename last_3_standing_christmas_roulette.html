@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Last 3 Standing — Christmas Roulette</title>
+<style>
+:root{--green:#123c2c;--deep:#09271d;--gold:#f6d77a;--red:#a92d35;--cream:#fff8e8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 50% 0%,#286044 0,#123c2c 42%,#071d16 100%);overflow-x:hidden}
+body:before{content:"✦  ❄  ✧  ❄  ✦  ❄  ✧  ❄  ✦";position:fixed;inset:0;pointer-events:none;opacity:.13;font-size:clamp(20px,4vw,44px);letter-spacing:22px;line-height:2.4;word-break:break-all;padding:12px;z-index:0}
+main{position:relative;z-index:1;max-width:1180px;margin:auto;padding:24px 16px 50px}
+header{text-align:center;margin-bottom:20px}
+.kicker{color:var(--gold);letter-spacing:.22em;font-weight:800;font-size:.78rem}
+h1{font-family:Georgia,serif;font-size:clamp(2.2rem,6vw,4.6rem);line-height:.98;margin:10px 0;color:#fff5d8;text-shadow:0 4px 0 #6e251e,0 8px 24px #0008}
+.subtitle{color:#f4dca0;font-weight:700;letter-spacing:.08em}
+.sponsor{margin-top:9px;color:#f6e8c3;font-size:.95rem}
+.layout{display:grid;grid-template-columns:minmax(300px,1.15fr) minmax(280px,.85fr);gap:22px;align-items:start}
+.panel{background:#09291fdd;border:1px solid #d5b65c66;border-radius:22px;padding:18px;box-shadow:0 18px 45px #0005}
+.wheel-wrap{position:relative;width:min(100%,600px);margin:0 auto}
+canvas{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 16px #0007)}
+.pointer{position:absolute;z-index:2;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:35px solid var(--gold);filter:drop-shadow(0 3px 2px #0008)}
+.center-cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#fff0b5,#d6a83c);border:5px solid #fff5d8;box-shadow:0 3px 12px #0008;display:grid;place-items:center;color:#5b3514;font-weight:1000;font-size:clamp(9px,2vw,16px);text-align:center}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:999px;padding:13px 22px;font-weight:900;letter-spacing:.04em;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(135deg,#ffe79a,#d8a83c);color:#3d2710;box-shadow:0 5px 0 #8c6220}
+.secondary{background:#f5eee0;color:#173d2d}
+.danger{background:#9e2c34;color:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
+.stat{background:#174a36;border:1px solid #ffffff1c;border-radius:14px;padding:10px;text-align:center}
+.stat strong{display:block;font-size:1.6rem;color:var(--gold)}
+.stat span{font-size:.72rem;color:#e7e2ce;text-transform:uppercase;letter-spacing:.08em}
+h2{font-family:Georgia,serif;color:var(--gold);margin:5px 0 12px;font-size:1.5rem}
+.status{padding:12px;border-radius:13px;background:#ffffff0d;border:1px solid #ffffff1a;text-align:center;min-height:52px;display:grid;place-items:center;font-weight:700;margin-bottom:14px}
+.status small{display:block;color:#e7d8ac;font-weight:500}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:290px;overflow:auto;padding-right:4px}
+.name{padding:8px 10px;border-radius:10px;background:#174331;border:1px solid #ffffff16;font-size:.88rem;display:flex;gap:8px;align-items:center}
+.name b{color:var(--gold);font-size:.72rem}
+.name.out{opacity:.38;text-decoration:line-through;background:#382326}
+.log{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.log-item{background:#ffffff0d;padding:8px 10px;border-radius:10px;font-size:.86rem}
+.log-item strong{color:#ffb8b8}
+.log-item small{color:#d6cda9}
+.overlay{position:fixed;inset:0;background:#03130feF;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.overlay.show{display:flex}
+.modal{width:min(560px,100%);background:linear-gradient(145deg,#1c553c,#09271d);border:2px solid var(--gold);border-radius:26px;padding:28px;text-align:center;box-shadow:0 25px 80px #000a}
+.modal .eyebrow{color:var(--gold);font-weight:900;letter-spacing:.2em}
+.modal h2{font-size:clamp(2rem,7vw,3.6rem);margin:10px 0;color:#fff4d6}
+.modal .big{font-size:clamp(2.5rem,9vw,5rem);font-weight:1000;color:var(--gold);font-family:Georgia,serif}
+.modal p{color:#f6e9c9}
+.prizes{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.prize{background:#f5d77a;color:#38230b;border-radius:14px;padding:12px 18px;font-weight:1000}
+.prize small{display:block;font-size:.7rem}
+footer{text-align:center;color:#d8d0b4;margin-top:20px;font-size:.82rem}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.panel{padding:14px}.names{max-height:220px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">🎄 CHRISTMAS RAFFLE 2026 🎄</div>
+  <h1>THE LAST 3<br>STANDING</h1>
+  <div class="subtitle">32 HOUSEMATES • 31 EVICTIONS • 1 GRAND WINNER</div>
+  <div class="sponsor">Sponsored by <strong>Ninang Mafi &amp; Ninang Eva</strong> ❤️</div>
+</header>
+<div class="layout">
+  <section class="panel">
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="900" height="900" aria-label="Raffle wheel"></canvas>
+      <div class="center-cap">LAST<br>3!</div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="spinBtn">🎡 SPIN TO EVICT</button>
+      <button class="secondary" id="resetBtn">↻ RESET</button>
+    </div>
+    <div class="status" id="status">Ready, housemates? Let the eviction begin!<small>The final two evictions and the last person standing win cash prizes.</small></div>
+  </section>
+  <aside class="panel">
+    <div class="stats">
+      <div class="stat"><strong id="remaining">32</strong><span>Remaining</span></div>
+      <div class="stat"><strong id="evicted">0</strong><span>Evicted</span></div>
+      <div class="stat"><strong id="spins">0</strong><span>Spins</span></div>
+    </div>
+    <h2>🏠 Housemates</h2>
+    <div class="names" id="names"></div>
+    <h2 style="margin-top:20px">📺 Eviction board</h2>
+    <div class="log" id="log"><div class="log-item">No evictions yet. The suspense is real!</div></div>
+  </aside>
+</div>
+<footer>Keep spinning until one housemate remains! The final three evicted/standing positions determine the ₱2K, ₱3K, and ₱5K prizes.</footer>
+</main>
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="eyebrow" id="modalEyebrow">EVICTION NIGHT</div>
+    <h2 id="modalTitle">EVICTED!</h2>
+    <div class="big" id="modalName"></div>
+    <p id="modalText">Your journey in the house ends here.</p>
+    <button class="primary" id="continueBtn">CONTINUE</button>
+  </div>
+</div>
+<script>
+const originalNames = ["Akeisha","Aldrich","Ayeth","B2","Bong","CJ","Cristy","Erich","Grant","Henrix","Ivan","Jerry","Joel","Kobe","Kyana","Len","Lola Marcing","Lolo Mario","Matet","Maurine","May","Mean ni Ayeth","Mean ni Paul","Orienne","Paolo","Paul","Princes","Shai","Shannara","Sofiah","Thirdy","Zach"];
+let active = [...originalNames], evictedNames = [], rotation = 0, spinning = false, finished = false;
+const canvas=document.getElementById("wheel"), ctx=canvas.getContext("2d");
+const spinBtn=document.getElementById("spinBtn"), resetBtn=document.getElementById("resetBtn");
+const colors=["#b72e38","#e1b84d","#176344","#f4e6c4","#8e2630","#2b7650","#d89b35","#f7dca0"];
+const $=id=>document.getElementById(id);
+function drawWheel(){
+ const n=active.length, cx=450, cy=450, r=420; ctx.clearRect(0,0,900,900);
+ if(!n){return}
+ const arc=Math.PI*2/n;
+ for(let i=0;i<n;i++){
+   const start=rotation+i*arc-Math.PI/2, end=start+arc;
+   ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();
+   ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="#fff1c7";ctx.lineWidth=4;ctx.stroke();
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(start+arc/2);
+   ctx.textAlign="right";ctx.fillStyle=(colors[i%colors.length]==="#f4e6c4"||colors[i%colors.length]==="#f7dca0"||colors[i%colors.length]==="#e1b84d"||colors[i%colors.length]==="#d89b35")?"#3b2816":"#fff9e9";
+   const fs=Math.max(13,Math.min(24,310/n));ctx.font=`800 ${fs}px system-ui`;
+   let label=active[i];if(label.length>16)label=label.slice(0,15)+"…";
+   ctx.fillText(label,r-25,fs*.35);ctx.restore();
+ }
+ ctx.beginPath();ctx.arc(cx,cy,38,0,Math.PI*2);ctx.fillStyle="#fff0b2";ctx.fill();ctx.strokeStyle="#7c4d19";ctx.lineWidth=7;ctx.stroke();
+}
+function render(){
+ $("remaining").textContent=active.length;$("evicted").textContent=evictedNames.length;$("spins").textContent=evictedNames.length;
+ $("names").innerHTML=originalNames.map((name,i)=>{const out=evictedNames.includes(name);return `<div class="name ${out?'out':''}"><b>${String(i+1).padStart(2,"0")}</b>${name}</div>`}).join("");
+ $("log").innerHTML=evictedNames.length?evictedNames.map((name,i)=>`<div class="log-item"><strong>${i+1}. ${name}</strong> <small>— evicted</small></div>`).reverse().join(""):'<div class="log-item">No evictions yet. The suspense is real!</div>';
+ drawWheel();
+}
+function setStatus(html){$("status").innerHTML=html}
+function spin(){
+ if(spinning||finished)return;
+ if(active.length<=1){showFinal();return}
+ spinning=true;spinBtn.disabled=true;resetBtn.disabled=true;
+ setStatus("The wheel is spinning... <small>Who will be next to leave the house?</small>");
+ const n=active.length, arc=2*Math.PI/n, winnerIndex=Math.floor(Math.random()*n);
+ const current=rotation;
+ const targetBase=-(winnerIndex+.5)*arc;
+ let delta=((targetBase-current)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+ delta += (6+Math.floor(Math.random()*3))*2*Math.PI;
+ const start=rotation, end=rotation+delta, duration=5200, startTime=performance.now();
+ function animate(now){
+  let t=Math.min(1,(now-startTime)/duration);let eased=1-Math.pow(1-t,5);
+  rotation=start+(end-start)*eased;drawWheel();
+  if(t<1){requestAnimationFrame(animate)}else{
+   rotation=((rotation%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+   const before=active.length;
+   const removed=active.splice(winnerIndex,1)[0];
+   evictedNames.push(removed);render();
+   spinning=false;resetBtn.disabled=false;
+   if(before===3){
+    prizeWinners.push({name:removed, prize:"₱2,000", rank:"3RD PRIZE"});
+    $("modalTitle").textContent="₱2,000 WINNER!";
+    $("modalText").textContent="You were the third-to-last housemate to leave. Congratulations!";
+   }else if(before===2){
+    prizeWinners.push({name:removed, prize:"₱3,000", rank:"2ND PRIZE"});
+    const lastOne=active[0];
+    prizeWinners.push({name:lastOne, prize:"₱5,000", rank:"GRAND RAFFLE WINNER"});
+    finished=true;
+    $("modalTitle").textContent="₱3,000 WINNER!";
+    $("modalText").textContent="One housemate remains. The last one standing wins ₱5,000!";
+   }else{
+    $("modalTitle").textContent="EVICTED!";
+    $("modalText").textContent=`${active.length} housemates remain. The final two evictions and the last person standing win cash prizes.`;
+   }
+   $("modalEyebrow").textContent="EVICTION NIGHT";
+   $("modalName").textContent=removed;
+   $("continueBtn").textContent=finished?"REVEAL FINAL RESULTS":"CONTINUE";
+   $("overlay").classList.add("show");
+  }
+ }
+ requestAnimationFrame(animate);
+}
+let prizeWinners=[];
+function showFinal(){
+ finished=true;spinBtn.disabled=true;resetBtn.disabled=false;
+ $("modalEyebrow").textContent="THE LAST 3 STANDING";
+ $("modalTitle").textContent="RAFFLE RESULTS";
+ $("modalName").innerHTML=prizeWinners.slice().reverse().map(w=>`<div style="font-size:clamp(1.1rem,3vw,1.7rem);margin:12px 0;color:#fff4d6">${w.name}<div style="font-size:clamp(1.7rem,5vw,2.5rem);color:#f6d77a">${w.prize}</div><div style="font:800 .7rem system-ui;letter-spacing:.15em;color:#ead9a8">${w.rank}</div></div>`).join("");
+ $("modalText").textContent="Congratulations to our three cash prize winners! Sponsored by Ninang Mafi & Ninang Eva.";
+ $("continueBtn").textContent="CLOSE";
+ $("overlay").classList.add("show");
+ setStatus("Raffle complete! All three cash prizes have been awarded!");
+}
+spinBtn.addEventListener("click",spin);
+$("continueBtn").addEventListener("click",()=>{
+ $("overlay").classList.remove("show");
+ if(finished){showFinal()}
+ else{spinBtn.disabled=false;setStatus("Ready for the next eviction? <small>Spin again when everyone is ready!</small>")}
+});
+resetBtn.addEventListener("click",()=>{
+ if(spinning)return;
+ active=[...originalNames];evictedNames=[];prizeWinners=[];rotation=0;spinning=false;finished=false;
+ spinBtn.disabled=false;resetBtn.disabled=false;$("overlay").classList.remove("show");
+ setStatus("Ready, housemates? Let the eviction begin!<small>The final two evictions and the last person standing win cash prizes.</small>");
+ render();
+});
+render();
+</script>
+</body>
+</html>
